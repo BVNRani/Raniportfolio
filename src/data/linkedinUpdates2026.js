@@ -3,7 +3,10 @@
 // Applied automatically (once, without duplicates) the next time the admin logs in.
 // The same data is in update_linkedin_dec2026.sql for running directly in Supabase.
 
-export const NEW_SPECIALIZATIONS = ['Agentic AI', 'Federated Learning', 'Responsible AI'];
+export const NEW_SPECIALIZATIONS = [
+  'Agentic AI', 'Federated Learning', 'Responsible AI',
+  'Generative AI & LLMs', 'LLMOps', 'Retrieval-Augmented Generation (RAG)',
+];
 
 export const NEW_PUBLICATIONS = [
   {
@@ -39,6 +42,12 @@ export const NEW_PUBLICATIONS = [
 ];
 
 export const NEW_AWARDS = [
+  {
+    year: 2026, category: 'Professional', photoUrl: '',
+    title: 'Resource Person – Online FDP on "LLMOps: Deploying and Monitoring LLM Applications"',
+    body: 'Department of Computer Science and Business Systems, Sri Sairam Engineering College, Chennai (21–26 Dec 2026)',
+    description: 'Invited to deliver the session "Deploying LLM Applications with Hands-On Demonstration", walking faculty participants through taking an LLM application from prototype to a live, monitored deployment.',
+  },
   {
     year: 2026, category: 'Teaching', photoUrl: '',
     title: 'Best Teacher Award 2026 (Constituency Level)',
