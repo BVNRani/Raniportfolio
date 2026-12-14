@@ -19,7 +19,7 @@ import CollaborationsPage from './pages/CollaborationsPage';
 import SessionChairPage from './pages/SessionChairPage';
 import LoginPage from './pages/LoginPage';
 import PublicPortfolio from './pages/PublicPortfolio';
-import { seedInitialData } from './firebase/services';
+import { seedInitialData, applyLinkedInUpdates } from './firebase/services';
 
 const PAGES = {
   dashboard:    Dashboard,
@@ -60,7 +60,12 @@ function AppInner() {
   useEffect(() => {
     if (user && !seeded) {
       seedInitialData()
-        .then(() => setSeeded(true))
+        .then(() => applyLinkedInUpdates())
+        .then(({ pubs, awards }) => {
+          if (pubs || awards) console.log(`Added ${pubs} publications and ${awards} awards from LinkedIn`);
+          try { localStorage.removeItem('portfolioCache.v1'); } catch {}
+          setSeeded(true);
+        })
         .catch(console.error);
     }
   }, [user, seeded]);

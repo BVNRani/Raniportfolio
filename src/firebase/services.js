@@ -202,3 +202,40 @@ export const seedInitialData = async () => {
 
   console.log('✅ Initial data seeded from cv_data.json!');
 };
+
+// ── LinkedIn updates (Dec 2026) – safe to run many times ─────
+
+export const applyLinkedInUpdates = async () => {
+  const { NEW_PUBLICATIONS, NEW_AWARDS, NEW_SPECIALIZATIONS } =
+    await import('../data/linkedinUpdates2026.js');
+
+  const addMissing = async (table, items) => {
+    const { data, error } = await supabase.from(table).select('title');
+    if (error) throw new Error(error.message);
+    const have = new Set((data || []).map(r => (r.title || '').trim().toLowerCase()));
+    let added = 0;
+    for (const item of items) {
+      if (have.has(item.title.trim().toLowerCase())) continue;
+      await addItem(table, item);
+      added++;
+    }
+    return added;
+  };
+
+  const pubs = await addMissing('publications', NEW_PUBLICATIONS);
+  const awards = await addMissing('awards', NEW_AWARDS);
+
+  const profile = await getProfile();
+  if (profile) {
+    const specs = Array.isArray(profile.specializations) ? profile.specializations : [];
+    const missing = NEW_SPECIALIZATIONS.filter(s => !specs.includes(s));
+    if (missing.length) {
+      const { error } = await supabase
+        .from('profile')
+        .update({ specializations: [...specs, ...missing], updated_at: new Date().toISOString() })
+        .eq('id', 'main');
+      if (error) throw new Error(error.message);
+    }
+  }
+  return { pubs, awards };
+};

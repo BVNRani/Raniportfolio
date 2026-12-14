@@ -45,6 +45,25 @@ export default function PublicPortfolio({ onAdminLogin }) {
   const heroRef = useRef(null);
 
   useEffect(() => {
+    // Show the last saved copy instantly, then refresh from the database.
+    const CACHE_KEY = 'portfolioCache.v1';
+    const apply = ([p, pubs, pats, aws, projs, exp, edu, teach, collabs, chairs]) => {
+      setProfile(p);
+      setPublications(pubs || []);
+      setPatents(pats || []);
+      setAwards(aws || []);
+      setProjects(projs || []);
+      setExperience(exp || []);
+      setEducation(edu || []);
+      setTeaching(teach || []);
+      setCollaborations(collabs || []);
+      setSessionChairs(chairs || []);
+      setLoading(false);
+    };
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached)) apply(cached);
+    } catch {}
     Promise.all([
       getProfile(),
       getCollection('publications'),
@@ -56,18 +75,9 @@ export default function PublicPortfolio({ onAdminLogin }) {
       getCollection('teaching'),
       getCollection('collaborations'),
       getCollection('sessionChairs'),
-    ]).then(([p, pubs, pats, aws, projs, exp, edu, teach, collabs, chairs]) => {
-      setProfile(p);
-      setPublications(pubs);
-      setPatents(pats);
-      setAwards(aws);
-      setProjects(projs);
-      setExperience(exp);
-      setEducation(edu);
-      setTeaching(teach);
-      setCollaborations(collabs);
-      setSessionChairs(chairs);
-      setLoading(false);
+    ]).then(results => {
+      apply(results);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(results)); } catch {}
     }).catch(() => setLoading(false));
   }, []);
 
